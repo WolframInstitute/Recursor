@@ -11,12 +11,20 @@ and a paclet, documentation and test layout adapted from Ruliology.
   its state semantics give a direct counter-machine simulation.
 - Keep natural numbers as the sole value type. Integer encodings provide
   unbounded storage without adding lists or mutable source variables.
-- Keep the original strict interpreter semantics. Sequence natural-number
-  computations in the lambda compiler so divergence is preserved too.
+- Keep the original strict interpreter semantics. In the lambda compiler,
+  compute every part that can run a loop before the code that follows it, and
+  hand that code the result as a numeral built from successors, so divergence
+  is preserved and no use of a value repeats its computation. Write sums,
+  products, successors and predecessors directly, as the usual terms on
+  Church numerals. See [lambda compilation and reduction](LambdaReduction.md).
 - Build named intermediate lambda terms before de Bruijn numbering. This
   replaces ad hoc index shifting at each source-language binder.
-- Refactor call-by-need normalization into local heap and frame operations.
-  No global cache, notebook directory or Lambda paclet is required.
+- Reduce lambda terms with one transition function, a linked stack and cells
+  that last one run, without recursion. Take any closed term, with or without
+  sharing. No global cache, notebook directory or Lambda paclet is required.
+- Bound the nesting of a program. Past the recursion limit the kernel ends
+  the whole evaluation, which no function can catch, so RecursorExpressionQ
+  refuses an expression deeper than 200 before any function follows it.
 - Enforce evaluation fuel. The original interpreter ignored reductioncap.
 - Separate validity from the original 60-node search budget.
 - Parse generated text directly, without ToExpression or ReleaseHold.
@@ -107,5 +115,6 @@ and a paclet, documentation and test layout adapted from Ruliology.
 
 Turing completeness concerns unbounded semantics. Physical resources still
 bound real runs. Counter translation favors a simple proof over performance;
-the direct interpreter is the practical default and lambda evaluation is
-useful for semantic comparisons on small examples.
+the direct interpreter is the practical default. A Church numeral costs its
+value, so lambda evaluation is a second way to compute small values and a
+way to study the terms themselves.

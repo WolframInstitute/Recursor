@@ -65,6 +65,16 @@ EvaluateRecursor[WhileLoop[Var, Acc, Pred[Acc]], 100]
 (* 0 *)
 ```
 
+Compile a program to a lambda term on Church numerals and run the term:
+
+```wl
+CompileRecursor[Mul[Var, Var]]
+(* \[FormalLambda][\[FormalLambda][2[2[1]]]] *)
+
+EvaluateRecursor[CompileRecursor[RecursorExamples["Factorial"]], 5]
+(* 120 *)
+```
+
 `WhileLoop` provides unbounded iteration. `ToRecursor` translates counter
 machines and partial-recursive codes. Lean checks the formal language's
 universality theorem. The evaluator uses finite resource budgets by default
@@ -95,6 +105,7 @@ Run [`CheckRecursorProofs[]`](https://www.wolframcloud.com/obj/wolframinstitute/
 - [Computational walkthrough](notebooks/RecursorWalkthrough-01.nb) — runnable Input cells with saved results.
 - [OEIS corpus experiment v2](docs/notes/OEISCorpusExperimentV2.md) — synthesis over 283,167 sequences.
 - [Synthesis and evolution on OEIS sequences](docs/notes/OEISSynthesisAndEvolution.md) — `SynthesizeRecursor` measured on sequences it was not tuned on, beside evolutionary searches on the same terms.
+- [Lambda compilation and reduction](docs/notes/LambdaReduction.md) — compiled terms and the reducer, checked against the interpreter and the Wolfram/Lambda paclet.
 
 ## Development
 

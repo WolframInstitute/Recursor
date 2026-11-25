@@ -107,3 +107,64 @@ VerificationTest[Table[EvaluateRecursor[RecursorExamples["Catalan"], n], {n, 0, 
 VerificationTest[Table[EvaluateRecursor[RecursorExamples["DigitSum"], n], {n, 0, 60}], Total /@ IntegerDigits[Range[0, 60]], TestID -> "decimal-digit-sum"]
 
 VerificationTest[Table[EvaluateRecursor[RecursorExamples["DivisorCount"], n], {n, 1, 30}], DivisorSigma[0, Range[30]], TestID -> "divisor-count"]
+
+VerificationTest[
+	EvaluateRecursor[RecursorExamples["Factorial"], 5, All],
+	<|"Value" -> 120, "Steps" -> 23|>,
+	TestID -> "interpreter-reports-value-and-steps"
+]
+
+VerificationTest[
+	{EvaluateRecursor[RecursorExamples["Factorial"], 5, "Value"], EvaluateRecursor[RecursorExamples["Factorial"], 5, "Steps"]},
+	{120, 23},
+	TestID -> "interpreter-single-properties"
+]
+
+VerificationTest[
+	EvaluateRecursor[RecursorExamples["Factorial"], 5, "BetaReductions"],
+	Missing["NotApplicable"],
+	TestID -> "interpreter-has-no-beta-reductions"
+]
+
+(* The steps a run reports are the steps the limit counts. *)
+VerificationTest[
+	With[{steps = EvaluateRecursor[RecursorExamples["Fibonacci"], 9, "Steps"]},
+		{EvaluateRecursor[RecursorExamples["Fibonacci"], 9, "MaxSteps" -> steps], EvaluateRecursor[RecursorExamples["Fibonacci"], 9, "MaxSteps" -> steps - 1]["Tag"]}
+	],
+	{34, "StepLimit"},
+	TestID -> "reported-steps-are-the-steps-of-the-limit"
+]
+
+VerificationTest[
+	Keys[EvaluateRecursor[RecursorExamples["Factorial"], 5, All, Method -> "Lambda"]],
+	{"Value", "Steps", "BetaReductions"},
+	TestID -> "lambda-method-reports-beta-reductions"
+]
+
+VerificationTest[
+	{
+		EvaluateRecursor[RecursorExamples["Factorial"], 5, Method -> Automatic], EvaluateRecursor[RecursorExamples["Factorial"], 5, Method -> "Interpreter"],
+		EvaluateRecursor[RecursorExamples["Factorial"], 5, Method -> "Lambda"], EvaluateRecursor[RecursorExamples["Factorial"], 5, Method -> "Lambda", "Sharing" -> False]
+	},
+	{120, 120, 120, 120},
+	TestID -> "evaluation-methods-agree"
+]
+
+VerificationTest[
+	{FailureQ[EvaluateRecursor[Var, 0, Method -> "Other"]], FailureQ[EvaluateRecursor[Var, 0, Method -> "Lambda", "Sharing" -> None]]},
+	{True, True},
+	TestID -> "invalid-method-and-sharing"
+]
+
+VerificationTest[
+	EvaluateRecursor[Var, 0, "Unknown"]["Tag"],
+	"InvalidArguments",
+	{EvaluateRecursor::args},
+	TestID -> "unknown-evaluation-property"
+]
+
+VerificationTest[
+	EvaluateRecursor[WhileLoop[Const[0], Const[1], Acc], 0, All, "MaxSteps" -> 10]["Tag"],
+	"StepLimit",
+	TestID -> "a-failed-run-gives-its-failure-for-every-property"
+]

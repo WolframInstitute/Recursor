@@ -29,14 +29,14 @@ A deterministic synthesizer finds programs from the terms of a sequence.
 
 ### [Evaluation](paclet:WolframInstitute/Recursor/guide/Evaluation)
 
-- `EvaluateRecursor` compute a natural-number result under explicit budgets
+- `EvaluateRecursor` compute the natural-number result of a program or a lambda term under explicit budgets
 - `RecursorExamples` select named example programs
 
 ### [Compilation](paclet:WolframInstitute/Recursor/guide/Compilation)
 
 - `ToRecursor` translate a counter machine into DSL syntax
 - `CompileRecursor` construct a closed lambda term
-- `NormalizeRecursor` normalize a compiled function
+- `NormalizeRecursor` reduce a lambda term or a compiled program to normal form
 - `TranslateRecursor` give a Wolfram Language function with the same values
 
 ### [Evolution](paclet:WolframInstitute/Recursor/guide/Evolution)

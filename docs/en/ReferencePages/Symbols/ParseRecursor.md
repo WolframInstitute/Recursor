@@ -20,7 +20,7 @@ RelatedTutorials: [ArithmeticPatterns]
 - Uses a dedicated parser; it does not call ToExpression on the text.
 - Rejects arbitrary Wolfram expressions, context-qualified names, operators, comments, strings and free bindings. Whitespace is allowed between tokens.
 - Returns Failure for malformed source or resource limits.
-- "MaxNodes" defaults to Infinity; "MaxDepth" defaults to 256. Both accept positive integers or Infinity.
+- "MaxNodes" defaults to Infinity; "MaxDepth" defaults to 200. Both accept positive integers or Infinity. Text nested more deeply than RecursorExpressionQ accepts is refused whatever "MaxDepth" is.
 
 
 The following options are available:
@@ -28,7 +28,7 @@ The following options are available:
 | | | |
 | --- | --- | --- |
 | "MaxNodes" | Infinity | Maximum accepted syntax nodes. |
-| "MaxDepth" | 256 | Maximum accepted nesting depth. |
+| "MaxDepth" | 200 | Maximum accepted nesting depth. |
 
 ## Basic Examples
 

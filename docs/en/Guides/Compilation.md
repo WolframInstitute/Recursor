@@ -19,5 +19,6 @@ Compilation tools for the Recursor natural-number language.
 
 - `ToRecursor` translates a counter machine
 - `CompileRecursor` gives a closed lambda term
-- `NormalizeRecursor` normalizes its compiled function
+- `NormalizeRecursor` reduces a lambda term or a compiled program to normal form
+- `EvaluateRecursor` runs a program or a lambda term on a number
 - `TranslateRecursor` gives a Wolfram Language function

@@ -100,3 +100,54 @@ VerificationTest[ParseRecursor[Var]["Tag"], "InvalidArguments", {ParseRecursor::
 VerificationTest[RecursorExamples[1]["Tag"], "InvalidArguments", {RecursorExamples::args}, TestID -> "examples-catch-all"]
 
 VerificationTest[RecursorExamples["NoSuchExample"], Missing["UnknownExample", "NoSuchExample"], TestID -> "unknown-example-is-missing"]
+
+(* The functions of the paclet follow the nesting of a program, and passing the recursion limit of the kernel ends
+   the whole evaluation. A program nested more deeply than the bound is refused before any function follows it. *)
+deepestPrograms = {
+	Nest[Succ, Var, 199], Nest[Function[inner, Add[inner, Const[1]]], Var, 198], Nest[Function[inner, Ifz[Var, inner, Var]], Var, 199],
+	Nest[Function[inner, Iter[Const[1], Var, inner]], Var, 198], Nest[Function[inner, Let[Var, inner]], Var, 199],
+	Nest[Function[inner, CoRec[Const[0], inner]], Var, 198], Nest[Function[inner, WhileLoop[inner, Const[0], Acc]], Var, 198],
+	Nest[Function[inner, Rem[inner, Const[3]]], Var, 198]
+}
+
+VerificationTest[
+	{Depth /@ deepestPrograms, RecursorProgramQ /@ deepestPrograms},
+	{ConstantArray[200, 8], ConstantArray[True, 8]},
+	TestID -> "programs-at-the-depth-bound-are-programs"
+]
+
+VerificationTest[
+	Map[
+		Function[program,
+			{
+				IntegerQ[RecursorNodeCount[program]], ListQ[RecursorSites[program]], ParseRecursor[FormatRecursor[program]] === program,
+				EvaluateRecursor[program, 1, Method -> "Lambda", "MaxSteps" -> 1000000] === EvaluateRecursor[program, 1],
+				! FailureQ[SimplifyRecursor[program]], MatchQ[TranslateRecursor[program], _Function | _Failure], GraphQ[RecursorProgramTree[program]]
+			}
+		],
+		deepestPrograms
+	],
+	ConstantArray[True, {8, 7}],
+	TestID -> "functions-follow-programs-at-the-depth-bound"
+]
+
+VerificationTest[
+	{
+		RecursorExpressionQ[Nest[Succ, Var, 200]], RecursorProgramQ[Nest[Succ, Var, 5000]], RecursorExpressionQ[Nest[Function[inner, Add[inner, Const[1]]], Var, 199]],
+		Quiet[EvaluateRecursor[Nest[Succ, Var, 5000], 1], {EvaluateRecursor::args}]["Tag"],
+		Quiet[CompileRecursor[Nest[Succ, Var, 100000]], {CompileRecursor::args}]["Tag"]
+	},
+	{False, False, False, "InvalidArguments", "InvalidArguments"},
+	TestID -> "deeper-programs-are-refused-without-recursion"
+]
+
+VerificationTest[
+	{
+		ParseRecursor[FormatRecursor[Nest[Succ, Var, 199]]] === Nest[Succ, Var, 199],
+		FailureQ[ParseRecursor[StringJoin[ConstantArray["Succ[", 200], "Var", ConstantArray["]", 200]]]],
+		FailureQ[ParseRecursor[StringJoin[ConstantArray["Succ[", 3000], "Var", ConstantArray["]", 3000]], "MaxDepth" -> Infinity]],
+		FailureQ[ParseRecursor[StringJoin[ConstantArray["Succ[", 199], "Const[1]", ConstantArray["]", 199]]]]
+	},
+	{True, True, True, True},
+	TestID -> "parser-refuses-deeper-text-without-recursion"
+]

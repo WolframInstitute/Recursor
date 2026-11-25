@@ -8,7 +8,8 @@ PackageExported[ParseRecursor]
 (* ::Section:: *)
 (*Usage Messages*)
 
-ParseRecursor::usage = "ParseRecursor[text] parses closed Recursor source without evaluating Wolfram Language. Invalid text returns Failure."
+ParseRecursor::usage = "ParseRecursor[text] parses closed Recursor source without evaluating Wolfram Language. Invalid text returns Failure, \
+and so does text nested more deeply than RecursorExpressionQ accepts."
 
 parseFailure::usage = "parseFailure[detail] gives the Failure with the tag \"ParseRecursor\" whose message is detail."
 requireSyntax::usage = "requireSyntax[condition, message] stops the parse with parseFailure[message] unless condition is True."
@@ -23,12 +24,13 @@ $tokens::usage = "$tokens is the list of tokens of the source that ParseRecursor
 $position::usage = "$position is the position in $tokens of the next token to read."
 $nodeCount::usage = "$nodeCount is the number of syntax nodes read so far."
 $maximumNodes::usage = "$maximumNodes is the value of the option \"MaxNodes\" for the source that ParseRecursor is reading."
-$maximumDepth::usage = "$maximumDepth is the value of the option \"MaxDepth\" for the source that ParseRecursor is reading."
+$maximumDepth::usage = "$maximumDepth is the nesting limit for the source that ParseRecursor is reading: the value of the option \"MaxDepth\", \
+or the depth that RecursorExpressionQ accepts when that is smaller."
 
 (* ::Section:: *)
 (*Options*)
 
-Options[ParseRecursor] = {"MaxNodes" -> Infinity, "MaxDepth" -> 256}
+Options[ParseRecursor] = {"MaxNodes" -> Infinity, "MaxDepth" -> 200}
 
 (* ::Section:: *)
 (*Function Definitions*)
@@ -81,15 +83,18 @@ readProgram[compact_String] := Module[{result},
 		"Parser limits must be positive integers or Infinity."
 	];
 	requireSyntax[StringJoin[$tokens] === compact, "Source contains characters outside the Recursor grammar."];
+	$maximumDepth = Min[$maximumDepth, $maximumExpressionDepth];
 	result = readNode[1];
 	requireSyntax[$position > Length[$tokens], "Unexpected trailing source."];
+	requireSyntax[Depth[result] <= $maximumExpressionDepth, "The parser's size or nesting limit was reached."];
 	requireSyntax[RecursorProgramQ[result], "The expression has unbound Acc, Idx or CGet."];
 	result
 ]
 
+(* The parser follows the nesting of the source, which the depth limit bounds; the recursion limit is raised to leave room for it. *)
 ParseRecursor[text_String, OptionsPattern[]] := Block[{
 	$tokens = StringCases[text, RegularExpression["[A-Za-z][A-Za-z0-9]*|[0-9]+|\\[|\\]|,"]], $position = 1, $nodeCount = 0,
-	$maximumNodes = OptionValue["MaxNodes"], $maximumDepth = OptionValue["MaxDepth"]
+	$maximumNodes = OptionValue["MaxNodes"], $maximumDepth = OptionValue["MaxDepth"], $RecursionLimit = Max[$RecursionLimit, 4096]
 },
 	Catch[readProgram[StringReplace[text, WhitespaceCharacter -> ""]], $parseTag]
 ]

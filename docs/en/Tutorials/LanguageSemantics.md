@@ -137,8 +137,9 @@ Graph[DirectedEdge @@@ Partition[NestList[EvaluateRecursor[Pred[Var], #] &, 6, 6
 ## Operational limits
 
 The interpreter counts one step per visited syntax node. The lambda method
-counts machine transitions and readback work. Time and memory limits apply
-independently. Their defaults are documented on EvaluateRecursor.
+counts the transitions of its reducer, about three for each beta reduction.
+Time and memory limits apply independently. Their defaults are documented on
+EvaluateRecursor, which also gives the count as the property "Steps".
 
 Inspect a finite-budget failure:
 

@@ -113,8 +113,9 @@ ListPlot[Table[{EvaluateRecursor[candidates["Successor"], n], EvaluateRecursor[c
 This comparison is a regression check. A compiler-correctness theorem must
 also address every construct, variable binding and divergent computation.
 The formal verification tutorial states which such obligations are checked.
-Portable meaning also does not imply efficient reduction: encodings can
-increase term size and execution cost substantially.
+Portable meaning also does not imply efficient reduction: a Church numeral
+takes steps in proportion to its value, so the lambda term of a program is
+far slower than the interpreter on all but small values.
 
 ## Why not translate arbitrary Wolfram Language?
 

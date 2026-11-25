@@ -5,7 +5,7 @@ Context: WolframInstitute`Recursor`
 Paclet: WolframInstitute/Recursor
 URI: WolframInstitute/Recursor/ref/RecursorProgramQ
 RelatedGuides: [Language, Recursor]
-SeeAlso: [EvaluateRecursor]
+SeeAlso: [EvaluateRecursor, RecursorExpressionQ]
 RelatedTutorials: [ArithmeticPatterns]
 ---
 

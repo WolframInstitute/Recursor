@@ -19,6 +19,7 @@ RelatedTutorials: [ArithmeticPatterns]
 
 - Checks every head, arity and constant.
 - Open expressions are allowed; use RecursorProgramQ to check binding.
+- An expression nested more than 200 levels deep, as Depth counts, is not accepted. The functions of the paclet follow the nesting of a program, and the bound keeps them within the recursion limit of the kernel.
 
 ## Basic Examples
 

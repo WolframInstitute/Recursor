@@ -13,7 +13,7 @@ PackageExported[{
 (* ::Section:: *)
 (*PackageScoped*)
 
-PackageScoped[{recursorChildren, recursorBindings, recursorRebuild, recursorSubtree}]
+PackageScoped[{recursorChildren, recursorBindings, recursorRebuild, recursorSubtree, $maximumExpressionDepth}]
 
 (* ::Section:: *)
 (*Usage Messages*)
@@ -37,7 +37,8 @@ CoRec::usage = "CoRec[count, step] computes indices zero through count, binding 
 CGet::usage = "CGet[j] reads an earlier value in the nearest enclosing CoRec. Uncomputed indices give zero."
 WhileLoop::usage = "WhileLoop[base, condition, step] starts at base and repeats step while condition is nonzero. Acc is bound in condition and step."
 Let::usage = "Let[value, body] evaluates body with Var bound to value. Acc, Idx and CGet keep their enclosing bindings."
-RecursorExpressionQ::usage = "RecursorExpressionQ[e] tests the syntax of a Recursor expression, including exact arities and natural-number constants."
+RecursorExpressionQ::usage = "RecursorExpressionQ[e] tests the syntax of a Recursor expression, including exact arities and natural-number constants. \
+An expression nested more than 200 levels deep is not accepted."
 RecursorProgramQ::usage = "RecursorProgramQ[p] tests whether p is a well-formed Recursor program with no unbound Acc, Idx or CGet."
 RecursorFreeVariables::usage = "RecursorFreeVariables[e] lists the unbound accumulator, index and history symbols in e. Var is the program input."
 RecursorNodeCount::usage = "RecursorNodeCount[e] counts syntax nodes, treating Const[n] as one node."
@@ -47,6 +48,10 @@ closed."
 FormatRecursor::usage = "FormatRecursor[e] gives portable Recursor source text without Wolfram context prefixes."
 $RecursorGrammar::usage = "$RecursorGrammar gives each syntax head's arity. Var, Acc and Idx are atoms."
 
+$maximumExpressionDepth::usage = "$maximumExpressionDepth is the largest Depth of an expression that RecursorExpressionQ accepts. The functions of the paclet follow the \
+structure of a program, and a deeper one would pass the recursion limit of the kernel, which ends the whole evaluation."
+expressionQ::usage = "expressionQ[expression] gives True when expression has the syntax of a Recursor expression, with exact arities and \
+natural-number constants, and False otherwise. It does not look at the depth."
 $syntaxNode::usage = "$syntaxNode is the pattern of a value that can be a syntax node: a symbol or an expression with arguments. \
 Helpers that run after RecursorExpressionQ take their expressions with it, without testing the syntax again."
 recursorChildren::usage = "recursorChildren[expression] lists the subexpressions of a syntax node. An atom and a constant have none."
@@ -78,10 +83,16 @@ $RecursorGrammar = <|
 
 $syntaxNode = _Symbol | _[___]
 
-RecursorExpressionQ[Var | Acc | Idx] := True
-RecursorExpressionQ[Const[_Integer?NonNegative]] := True
-RecursorExpressionQ[expression : (Succ | Pred | Half | CGet | Add | Mul | Monus | Rem | Quot | CoRec | Let | Ifz | Iter | Rec | WhileLoop)[___]] :=
-	Length[expression] === Lookup[$RecursorGrammar, SymbolName[Head[expression]]] && AllTrue[List @@ expression, RecursorExpressionQ]
+$maximumExpressionDepth = 200
+
+expressionQ[Var | Acc | Idx] := True
+expressionQ[Const[_Integer?NonNegative]] := True
+expressionQ[expression : (Succ | Pred | Half | CGet | Add | Mul | Monus | Rem | Quot | CoRec | Let | Ifz | Iter | Rec | WhileLoop)[___]] :=
+	Length[expression] === Lookup[$RecursorGrammar, SymbolName[Head[expression]]] && AllTrue[List @@ expression, expressionQ]
+expressionQ[___] := False
+
+(* The depth is measured inside the kernel, without recursion, before the syntax is followed. *)
+RecursorExpressionQ[expression : $syntaxNode] := Depth[expression] <= $maximumExpressionDepth && expressionQ[expression]
 RecursorExpressionQ[___] := False
 
 RecursorProgramQ[expression_?RecursorExpressionQ] := freeVariables[expression] === {}

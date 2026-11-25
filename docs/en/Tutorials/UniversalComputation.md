@@ -154,9 +154,10 @@ not a fast machine emulator.
 
 ## Lambda compilation
 
-WhileLoop compiles with a fixed-point combinator. The compiler first builds
-named intermediate terms, then lowers them to one-based de Bruijn indices
-under the formal lambda symbol. There is no external Lambda dependency.
+WhileLoop compiles to a function that is applied to itself. The compiler
+first builds named intermediate terms, then lowers them to one-based de
+Bruijn indices under the formal lambda symbol. There is no external Lambda
+dependency.
 
 Check countdown through the lambda backend on inputs zero through four:
 
@@ -164,8 +165,10 @@ Check countdown through the lambda backend on inputs zero through four:
 AllTrue[Range[0, 4], EvaluateRecursor[WhileLoop[Var, Acc, Pred[Acc]], #, Method -> "Lambda"] == 0 &]
 ```
 
-Normal-order reduction must not erase a diverging strict operand. The compiler
-sequences natural-number term n before a continuation using n I I, with I the
-identity combinator. A fully evaluated Church numeral yields I; a partial
-numeral stays partial. Branch bodies remain lazy. Differential tests check
-both methods on terminating programs and strict operands that diverge.
+Reduction must not erase a diverging strict operand. Every part that can run
+a loop is computed before the code that follows it: the part is applied to a
+step function and to that code, so it stands at the head of the term, and the
+code receives its value as a numeral built from successors. A part that never
+ends therefore keeps the whole term from ending, and a value that is used
+again is not computed again. Branch bodies remain lazy. Differential tests
+check both methods on terminating programs and strict operands that diverge.

@@ -17,5 +17,5 @@ Evaluation tools for the Recursor natural-number language.
 
 ## Functions
 
-- `EvaluateRecursor` evaluates a program
+- `EvaluateRecursor` evaluates a program or a lambda term
 - `RecursorExamples` gives named programs; RecursorExamples[name] selects one

@@ -1,5 +1,42 @@
 # Verification record
 
+## Update for 0.4.0
+
+Checked on 2026-11-21 with Wolfram Language 15.0 on macOS ARM64, after
+replacing the lambda compiler and the reducer, letting EvaluateRecursor and
+NormalizeRecursor take lambda terms, and bounding the depth of a program. The
+records for earlier versions follow unchanged.
+
+- `make check` covers 37 source and test files and 49 exported symbols with
+  reference pages. Its style check passes 49 files with no issue and 46
+  waivers, each with its reason.
+- `make test` passed all 394 tests in fourteen files, and the 52 tests of the
+  style check. The 34 tests of the compiler compare it with the interpreter
+  on the examples and on 35 programs that cross the binders, with sharing
+  and without, check that a part that never ends keeps the term from ending
+  in every position, bound the reductions of four programs and cover
+  constants of up to six digits. The 29 tests
+  of the reducer hold the step counts of "The Ruliology of Lambdas" for its
+  product, its factorial and one of its lambdas, and reduce a numeral of
+  300,000. Four tests run the functions on programs at the depth bound and
+  refuse deeper ones.
+- The compiled terms were compared with the interpreter on every program of
+  up to six nodes, on 9,000 random programs and on the 242 programs that
+  SynthesizeRecursor found on the OEIS evaluation sample, and the reducer
+  with the Wolfram/Lambda paclet on every closed lambda term of size up to
+  eight. No run differed. [The note](LambdaReduction.md) gives the counts and names the
+  scripts.
+- The text round trip, SimplifyRecursor and TranslateRecursor were compared
+  with the interpreter on 3,000 random programs of up to 40 nodes.
+- `make check-proofs` was not run again. The Lean sources are unchanged.
+- `make check-publish` built all 68 documentation pages and the archive.
+
+Not exercised locally: publication. The saved outputs of the walkthrough
+notebook predate this version, so its compiled terms are those of 0.3.0;
+evaluating the notebook again replaces them. While these checks ran, the
+paclet folder of the user account was emptied by another process, so the
+Wolfram/Lambda paclet was loaded from the user base of the release tests.
+
 ## Update for 0.3.0
 
 Checked on 2026-11-12 with Wolfram Language 15.0 on macOS ARM64, after
