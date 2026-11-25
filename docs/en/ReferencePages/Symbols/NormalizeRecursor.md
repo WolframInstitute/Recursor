@@ -138,5 +138,5 @@ NormalizeRecursor[\[FormalLambda][1[1]][\[FormalLambda][1[1]]], "MaxSteps" -> 10
 A Church numeral is an expression nested as deep as its value. The normal form of a large numeral is given, but functions such as Level, Hash and Replace with a level specification can end the kernel on an expression a hundred thousand levels deep. EvaluateRecursor gives the number without building the term:
 
 ```wl
-EvaluateRecursor[\[FormalLambda][\[FormalLambda][2[2[1]]]], 300, "MaxSteps" -> Infinity]
+EvaluateRecursor[\[FormalLambda][\[FormalLambda][2[2[1]]]], 200, "MaxSteps" -> Infinity]
 ```

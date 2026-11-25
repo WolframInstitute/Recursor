@@ -147,7 +147,9 @@ has passed fails this check; rerun the failed **Release** run once CI is green.
 The release workflow downloads that commit's `Recursor-verified` CI artifact,
 checks its provenance and digests, and restores the PacletPage build. It
 publishes the resource and documentation, checks the live site, then creates
-the GitHub release with the same archive. It never creates or moves a tag.
+the GitHub release with the same archive. A page that the cloud is still
+rendering answers 202; the check asks for it again for up to fifteen minutes.
+It never creates or moves a tag.
 Publication does not submit to the Wolfram Paclet Repository.
 
 GitHub assets include the `.paclet`, `SHA256SUMS`, `build.json` and

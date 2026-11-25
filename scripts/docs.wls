@@ -297,7 +297,12 @@ If[mode =!= "build",
 			Print["The resource page image docs/Hero.png is unreadable."];
 			Exit[1]
 		];
-		result = withDescription[description, pageCall["PublishPacletPage", paclet, name, "Build" -> False, "ResourceOptions" -> resourceOptions]],
+		(* A page that the cloud is still rendering answers 202. The release of 0.3.0 failed on one such page after the
+		   two minutes PacletPage waits by default, so the checks that fail are asked again for up to fifteen. *)
+		result = withDescription[
+			description,
+			pageCall["PublishPacletPage", paclet, name, "Build" -> False, "ResourceOptions" -> resourceOptions, "CheckOptions" -> {"Wait" -> 900}]
+		],
 		(* the check asks the publisher for the description through the replacement a publication uses *)
 		shown = If[descriptionRendererQ[],
 			(* allow QualifiedSymbol: the description renderer is an internal function of the publisher, with no public name *)

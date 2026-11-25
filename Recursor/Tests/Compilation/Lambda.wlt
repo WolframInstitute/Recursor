@@ -276,8 +276,8 @@ VerificationTest[
 VerificationTest[
 	{
 		EvaluateRecursor[Const[5000], 0, Method -> "Lambda"],
-		EvaluateRecursor[Mul[Var, Const[100]], 300, Method -> "Lambda", "MaxSteps" -> Infinity],
-		EvaluateRecursor[Add[Var, Const[40000]], 2, Method -> "Lambda", "MaxSteps" -> Infinity]
+		EvaluateRecursor[Mul[Var, Const[100]], 300, Method -> "Lambda", "MaxSteps" -> Infinity, "TimeLimit" -> 120],
+		EvaluateRecursor[Add[Var, Const[40000]], 2, Method -> "Lambda", "MaxSteps" -> Infinity, "TimeLimit" -> 120]
 	},
 	{5000, 30000, 40002},
 	TestID -> "large-constants-and-values"
@@ -337,15 +337,19 @@ VerificationTest[
 	TestID -> "large-constants-compile-to-small-terms"
 ]
 
+(* The largest of these takes two million steps, which is half of the default time limit on a fast machine. *)
+largeValue[program_, input_Integer, sharing : (True | False)] :=
+	EvaluateRecursor[program, input, Method -> "Lambda", "Sharing" -> sharing, "MaxSteps" -> Infinity, "TimeLimit" -> 300]
+
 VerificationTest[
 	Map[
 		Function[count,
 			{
-				EvaluateRecursor[Const[count], 0, Method -> "Lambda", "MaxSteps" -> Infinity],
-				EvaluateRecursor[Add[Var, Const[count]], 3, Method -> "Lambda", "Sharing" -> False, "MaxSteps" -> Infinity],
-				EvaluateRecursor[Rem[Const[count], Const[7]], 0, Method -> "Lambda", "MaxSteps" -> Infinity],
-				EvaluateRecursor[Monus[Const[count], Var], 5, Method -> "Lambda", "MaxSteps" -> Infinity],
-				EvaluateRecursor[Quot[Mul[Var, Const[count]], Const[count]], 4, Method -> "Lambda", "MaxSteps" -> Infinity],
+				largeValue[Const[count], 0, True],
+				largeValue[Add[Var, Const[count]], 3, False],
+				largeValue[Rem[Const[count], Const[7]], 0, True],
+				largeValue[Monus[Const[count], Var], 5, True],
+				largeValue[Quot[Mul[Var, Const[count]], Const[count]], 4, True],
 				EvaluateRecursor[Ifz[Const[count], Const[1], Const[2]], 0, Method -> "Lambda"]
 			}
 		],
