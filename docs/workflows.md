@@ -146,6 +146,9 @@ The tag starts Release. It requires the tag to match the version in
 `Recursor/PacletInfo.wl`, to point to a commit on `main` with release notes,
 and to have a successful CI run for that exact commit. A tag pushed before CI
 has passed fails this check; rerun the failed **Release** run once CI is green.
+A tag on a commit that carries another version can never pass it. Leave that
+tag where it is and release the next version from a commit that carries it;
+`v0.4.1` is such a tag and has no release.
 
 The release workflow downloads that commit's `Recursor-verified` CI artifact,
 checks its provenance and digests, and restores the PacletPage build. It

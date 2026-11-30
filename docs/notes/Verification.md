@@ -1,5 +1,36 @@
 # Verification record
 
+## Update for 0.4.2
+
+Checked on 2026-11-30 with Wolfram Language 15.0 on macOS ARM64, after moving
+the documentation build to PacletPage 0.3.111 and Wolfram/Parser 1.9.13. The
+kernel code is that of 0.4.0 but for the version. The records for earlier
+versions follow unchanged.
+
+- `make check` covers 37 source and test files and 49 exported symbols with
+  reference pages. Its style check passes 49 files with no issue and 45
+  waivers.
+- `make test` passed all 394 tests in fourteen files, and the 52 tests of the
+  style check.
+- `make check-proofs` checked the twelve theorems and replayed both modules.
+  The Lean sources are unchanged.
+- `make check-publish` built all 68 documentation pages and the archive in a
+  clean checkout. The proof tutorial was evaluated in a process of its own
+  and the build of all pages took it from the page cache. With the default
+  cache key of this PacletPage the tutorial was evaluated a second time, in
+  the kernel of the build; the script sets the key to the whole code and
+  stops if the page does not come from the cache.
+- The built pages were compared with those of the 0.4.0 release, cell by
+  cell: the same cells of each style on every page, the same 433 inputs and
+  the same 390 outputs, but for the version and one file path.
+- The archive was installed into an empty user base and passed the checks of
+  the interpreter, the lambda backend, the parser and the assets. The archive
+  audit passed, and a restored build gave the same archive in a publication
+  dry run.
+
+Not exercised locally: publication, which is the first with this PacletPage,
+and the entitlement license, whose kernels PacletPage now starts itself.
+
 ## Update for 0.4.0
 
 Checked on 2026-11-21 with Wolfram Language 15.0 on macOS ARM64, after
