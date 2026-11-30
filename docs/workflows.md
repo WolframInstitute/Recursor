@@ -21,12 +21,13 @@ and implementation have distinct verification scopes; see
 
 PacletPage evaluates the documentation in one sequential build, resetting
 definitions between pages. The proof-import tutorial runs in a separate kernel
-to release its native Lean regions when it exits. The archive audit compares
-kernel code, Lean sources, stylesheets and the packaged license with the
-checkout, verifies every documentation page is present, and rejects runtime
-caches. An installed-archive check exercises the interpreter, lambda backend,
-parser and packaged assets. A clean checkout then verifies that publication
-can reuse the identical archive.
+to release its native Lean regions when it exits; the sequential build takes
+that page from the page cache, and the script stops if it does not. The
+archive audit compares kernel code, Lean sources, stylesheets and the packaged
+license with the checkout, verifies every documentation page is present, and
+rejects runtime caches. An installed-archive check exercises the interpreter,
+lambda backend, parser and packaged assets. A clean checkout then verifies
+that publication can reuse the identical archive.
 
 Hosted Wolfram and proof integration checks run on Linux x86-64. Local
 verification also covers macOS ARM64. This workflow does not claim native
@@ -41,14 +42,16 @@ own native Lean/mathlib checks on Linux x86-64, Windows x86-64 and macOS ARM64.
 | Lean and mathlib | Lean 4.35.0; mathlib commit `56a005855ea17e0b0958f73ec801ae140b0a1679` |
 | LeanLink | 1.2.5 |
 | Lambda | 1.2.6, with the archive's SHA-256 verified before installation |
-| PacletPage | [ad583493](https://github.com/WolframInstitute/PacletPage/commit/ad583493187194eeaa22d7e774a30ca475934aa4), version 0.3.42 |
-| MarkdownToNotebook | [c2b5703c](https://github.com/WolframInstitute/MarkdownToNotebook/commit/c2b5703cc813ef620dd744fca82353bfbfb6ca6f) |
-| WolframParser | [0697ceb7](https://github.com/sw1sh/WolframParser/commit/0697ceb787111be04f0d9f043d7674ee146c76c2) |
+| PacletPage | [c4066356](https://github.com/WolframInstitute/PacletPage/commit/c4066356269908eacf34c3b195ab0a7571ff7936), version 0.3.111 |
+| MarkdownToNotebook | The converter that this PacletPage carries in its `Assets/Converter.wxf` |
+| WolframParser | [5e05149e](https://github.com/sw1sh/WolframParser/commit/5e05149ead1c292ebd39d02eee85f1c0b8059f55), version 1.9.13, the commit this PacletPage declares |
 
 MathlibLink manages the external Lean runtime and shared mathlib checkout.
 The build uses Recursor's library installer to prepare its proof and
 visualization dependencies. Documentation tooling is installed explicitly by
 the workflow; the documentation script does not download missing tools.
+PacletPage converts the pages with the converter its release was tested with,
+so the pin of PacletPage fixes the converter too.
 
 ## Repository secrets
 

@@ -143,11 +143,10 @@ runs:
           mkdir -p "$root/sources/$name"
           git -C "$checkout" archive HEAD | tar -x -C "$root/sources/$name"
         }
-        fetch PacletPage https://github.com/WolframInstitute/PacletPage.git ad583493187194eeaa22d7e774a30ca475934aa4
-        fetch MarkdownToNotebook https://github.com/WolframInstitute/MarkdownToNotebook.git c2b5703cc813ef620dd744fca82353bfbfb6ca6f
-        fetch WolframParser https://github.com/sw1sh/WolframParser.git 0697ceb787111be04f0d9f043d7674ee146c76c2
+        # PacletPage carries the converter its release was tested with, and names this parser commit as its pin.
+        fetch PacletPage https://github.com/WolframInstitute/PacletPage.git c4066356269908eacf34c3b195ab0a7571ff7936
+        fetch WolframParser https://github.com/sw1sh/WolframParser.git 5e05149ead1c292ebd39d02eee85f1c0b8059f55
         export RECURSOR_DOC_TOOLS="$root/sources"
-        echo "RECURSOR_DOC_TOOLS=$RECURSOR_DOC_TOOLS" >> "$GITHUB_ENV"
         # shellcheck disable=SC2016
         wolframscript -code '
           root = Environment["RECURSOR_DOC_TOOLS"];
@@ -159,7 +158,7 @@ runs:
             If[! MatchQ[installed, _PacletObject], Print[InputForm[installed]]; Exit[1]],
             {directory, {FileNameJoin[{root, "WolframParser", "Parser"}], FileNameJoin[{root, "PacletPage"}]}}
           ];
-          If[PacletObject["WolframInstitute/PacletPage"]["Version"] =!= "0.3.42", Print["Unexpected PacletPage version."]; Exit[1]];
+          If[PacletObject["WolframInstitute/PacletPage"]["Version"] =!= "0.3.111" || PacletObject["Wolfram/Parser"]["Version"] =!= "1.9.13", Print["Unexpected PacletPage or parser version."]; Exit[1]];
           Needs["WolframInstitute`PacletPage`"];
           Needs["Wolfram`Parser`"];
           If[! TrueQ[UsingFrontEnd[MatchQ[$FrontEnd, _FrontEndObject]]], Print["The documentation runner needs a working front end."]; Exit[1]];'

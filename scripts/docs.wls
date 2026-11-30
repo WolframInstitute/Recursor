@@ -33,18 +33,8 @@ If[PacletFind["WolframInstitute/PacletPage"] === {},
 Needs["WolframInstitute`PacletPage`"];
 If[! MemberQ[$Packages, "WolframInstitute`PacletPage`"], Exit[1]];
 Print["PacletPage ", PacletObject["WolframInstitute/PacletPage"]["Version"]];
-documentationTools = Environment["RECURSOR_DOC_TOOLS"];
-documentationOptions = {};
+(* PacletPage converts the pages with the converter its release carries, and that converter loads the installed Wolfram/Parser. *)
 documentationDependencies = {"Wolfram/Lambda", "Wolfram/LeanLink", "WolframInstitute/MathlibLink"};
-If[StringQ[documentationTools] && documentationTools =!= "",
-	converter = FileNameJoin[{documentationTools, "MarkdownToNotebook", "MarkdownToNotebook.wl"}];
-	If[! FileExistsQ[converter],
-		Print["The pinned MarkdownToNotebook source is missing."];
-		Exit[1]
-	];
-	documentationOptions = {"Converter" -> converter};
-	documentationDependencies = Append[documentationDependencies, "Wolfram/Parser"]
-];
 
 If[MemberQ[{"build", "check"}, mode],
 	libraries = RecursorLibraries[];
@@ -53,44 +43,6 @@ If[MemberQ[{"build", "check"}, mode],
 		Print[InputForm[libraries]];
 		Exit[1]
 	]
-];
-
-(* As in PARILink and Ruliology, only PacletPage's fresh kernel scripts use
-   the entitlement-aware launcher. Other processes and local licenses are unchanged. *)
-kernelScriptQ[kernel_String] := MemberQ[{"WolframKernel", "WolframKernel.exe"}, Last[StringSplit[kernel, {"/", "\\"}]]];
-SetAttributes[withEntitledKernels, HoldFirst];
-(* allow QualifiedSymbol: only Internal`InheritedBlock keeps the built-in definitions of RunProcess and StartProcess while one is added *)
-withEntitledKernels[body_] := Internal`InheritedBlock[{RunProcess, StartProcess},
-	Unprotect[RunProcess, StartProcess];
-	DownValues[RunProcess] = Prepend[
-		DownValues[RunProcess],
-		RuleDelayed[
-			HoldPattern[RunProcess[{kernel_String, "-noprompt", "-script", file_String}, arguments___] /; kernelScriptQ[kernel]],
-			RunProcess[
-				{"wolframscript", "-file", file},
-				arguments,
-				ProcessEnvironment -> Append[Association[GetEnvironment[]], "WOLFRAMSCRIPT_KERNELPATH" -> kernel]
-			]
-		]
-	];
-	DownValues[StartProcess] = Prepend[
-		DownValues[StartProcess],
-		RuleDelayed[
-			HoldPattern[StartProcess[{kernel_String, "-noprompt", "-script", file_String}, options___] /; kernelScriptQ[kernel]],
-			StartProcess[
-				{"wolframscript", "-file", file},
-				options,
-				ProcessEnvironment -> Append[Association[GetEnvironment[]], "WOLFRAMSCRIPT_KERNELPATH" -> kernel]
-			]
-		]
-	];
-	Protect[RunProcess, StartProcess];
-	body
-];
-pageCall[function_String, arguments___] := If[
-	StringQ[Environment["WOLFRAMSCRIPT_ENTITLEMENTID"]] && Environment["WOLFRAMSCRIPT_ENTITLEMENTID"] =!= "",
-	withEntitledKernels[Symbol["WolframInstitute`PacletPage`" <> function][arguments]],
-	Symbol["WolframInstitute`PacletPage`" <> function][arguments]
 ];
 
 (* The resource page shows the definition's Basic Description beside docs/Hero.png, as in
@@ -207,7 +159,9 @@ If[! StringQ[description],
 
 (* Imported Lean regions live until kernel exit. Isolate the proof-import
    tutorial; PacletPage evaluates the remaining pages together and resets each
-   page's definitions. A fresh licensed process per page exhausts hosted slots. *)
+   page's definitions. A fresh licensed process per page exhausts hosted slots.
+   The build of all pages then takes the tutorial from the page cache. *)
+isolatedFiles = Select[documentationFiles, FileNameTake[#] === "FormalVerification.md" &];
 buildPage[file_String] := Module[{worker, directories, program, result},
 	directories = DeleteDuplicates[Flatten[
 		Map[Function[dependency, Map[Function[found, found["Location"]], PacletFind[dependency]]], documentationDependencies]
@@ -249,17 +203,22 @@ If[mode =!= "publish",
 			Exit[1]
 		];
 		page = Last[$ScriptCommandLine],
-		Scan[buildPage, Select[documentationFiles, FileNameTake[#] === "FormalVerification.md" &]]
+		Scan[buildPage, isolatedFiles]
 	];
-	build = pageCall["BuildPacletDocumentation", paclet,
+	(* A page's cache key holds the whole code of the paclet. The default key, of the definitions the page reaches,
+	   differs between a build of one page and a build of all, which would then evaluate the tutorial again. *)
+	build = BuildPacletDocumentation[paclet,
 		"Source" -> source,
 		"Files" -> If[mode === "page", {If[page === definition, First[documentationFiles], page]}, All],
 		"Definition" -> If[mode === "page" && page =!= definition, None, definition],
-		"Parallel" -> False, "Prune" -> (mode =!= "page"), "Dependencies" -> documentationDependencies,
-		Sequence @@ documentationOptions
+		"Parallel" -> False, "Prune" -> (mode =!= "page"), "Dependencies" -> documentationDependencies, "CacheKey" -> "Code"
 	];
 	If[! AssociationQ[build] || Lookup[build, "Failed", {"Build"}] =!= {} || Lookup[build, "Unevaluated", <||>] =!= <||>,
 		Print[InputForm[build]];
+		Exit[1]
+	];
+	If[mode =!= "page" && ! SubsetQ[ExpandFileName /@ Lookup[build, "Cached", {}], ExpandFileName /@ isolatedFiles],
+		Print["The build of all pages did not take the isolated pages from the page cache."];
 		Exit[1]
 	];
 	If[mode =!= "page" && Lookup[build, "Flagged", <||>] =!= <||>,
@@ -281,7 +240,7 @@ If[mode =!= "build",
 		];
 		expectedHash = FileHash[expected, "SHA256"];
 		resourceOptions = Join[{"Build" -> False, "Parallel" -> False}, heroOptions];
-		prepared = Block[{$CloudConnected = False}, pageCall["PublishPacletPage", paclet, name, "Build" -> False, "DryRun" -> True, "ResourceOptions" -> resourceOptions]];
+		prepared = Block[{$CloudConnected = False}, PublishPacletPage[paclet, name, "Build" -> False, "DryRun" -> True, "ResourceOptions" -> resourceOptions]];
 		preparedQ = And[
 			AssociationQ[prepared],
 			AssociationQ[prepared["Resource"]],
@@ -301,7 +260,7 @@ If[mode =!= "build",
 		   two minutes PacletPage waits by default, so the checks that fail are asked again for up to fifteen. *)
 		result = withDescription[
 			description,
-			pageCall["PublishPacletPage", paclet, name, "Build" -> False, "ResourceOptions" -> resourceOptions, "CheckOptions" -> {"Wait" -> 900}]
+			PublishPacletPage[paclet, name, "Build" -> False, "ResourceOptions" -> resourceOptions, "CheckOptions" -> {"Wait" -> 900}]
 		],
 		(* the check asks the publisher for the description through the replacement a publication uses *)
 		shown = If[descriptionRendererQ[],
@@ -315,7 +274,7 @@ If[mode =!= "build",
 		];
 		If[! DirectoryQ[FileNameJoin[{repository, "build"}]], CreateDirectory[FileNameJoin[{repository, "build"}]]];
 		Export[FileNameJoin[{repository, "build", "resource-description.html"}], description, "Text"];
-		result = pageCall["PublishPacletPage", paclet, name, "Build" -> False, "DryRun" -> True, "ResourceOptions" -> heroOptions]
+		result = PublishPacletPage[paclet, name, "Build" -> False, "DryRun" -> True, "ResourceOptions" -> heroOptions]
 	];
 	If[! AssociationQ[result],
 		Print[InputForm[result]];
