@@ -34,7 +34,9 @@ Needs["WolframInstitute`PacletPage`"];
 If[! MemberQ[$Packages, "WolframInstitute`PacletPage`"], Exit[1]];
 Print["PacletPage ", PacletObject["WolframInstitute/PacletPage"]["Version"]];
 (* PacletPage converts the pages with the converter its release carries, and that converter loads the installed Wolfram/Parser. *)
-documentationDependencies = {"Wolfram/Lambda", "Wolfram/LeanLink", "WolframInstitute/MathlibLink"};
+(* TypeTheory checks the translations of the tutorial on them; it reads Wolfram Language definitions with the kernel
+   compiler, which it loads on first use. *)
+documentationDependencies = {"Wolfram/Lambda", "Wolfram/LeanLink", "WolframInstitute/MathlibLink", "WolframInstitute/TypeTheory", "Wolfram/KernelCompiler"};
 
 If[MemberQ[{"build", "check"}, mode],
 	libraries = RecursorLibraries[];

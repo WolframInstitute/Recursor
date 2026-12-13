@@ -45,6 +45,8 @@ own native Lean/mathlib checks on Linux x86-64, Windows x86-64 and macOS ARM64.
 | PacletPage | [c4066356](https://github.com/WolframInstitute/PacletPage/commit/c4066356269908eacf34c3b195ab0a7571ff7936), version 0.3.111 |
 | MarkdownToNotebook | The converter that this PacletPage carries in its `Assets/Converter.wxf` |
 | WolframParser | [5e05149e](https://github.com/sw1sh/WolframParser/commit/5e05149ead1c292ebd39d02eee85f1c0b8059f55), version 1.9.13, the commit this PacletPage declares |
+| TypeTheory | 0.92.1, the published archive, with its SHA-256 verified before installation |
+| KernelCompiler | 0.1.8, the published archive that TypeTheory reads definitions with, with its SHA-256 verified before installation |
 
 MathlibLink manages the external Lean runtime and shared mathlib checkout.
 The build uses Recursor's library installer to prepare its proof and
@@ -52,6 +54,9 @@ visualization dependencies. Documentation tooling is installed explicitly by
 the workflow; the documentation script does not download missing tools.
 PacletPage converts the pages with the converter its release was tested with,
 so the pin of PacletPage fixes the converter too.
+The tutorial on TypeTheory reads translations with TypeTheory, which loads the
+kernel compiler when it first reads a definition; both are installed for the
+documentation jobs only.
 
 ## Repository secrets
 

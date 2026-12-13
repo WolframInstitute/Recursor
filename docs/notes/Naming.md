@@ -38,3 +38,20 @@ asset maps legacy notebook entry points to the current API.
 The same names are used by kernel exports, usage messages, options, tests,
 PacletInfo, Markdown pages and the evaluated walkthrough. Future changes
 follow the [API naming skill](../../.agent-skills/wolfram-api-naming/SKILL.md).
+
+## Renamed after publication
+
+`FromRecursor` gives the Wolfram Language function of a program. It follows
+`FromDigits`, `FromEntity` and `FromCharacterCode`, which give native Wolfram
+Language from another representation, and it is the reverse direction of
+`ToRecursor`. The earlier name said neither what the result is nor what it is
+in. There is no alias; notebooks that call the old name change it.
+
+| Published name | Versions | Current name |
+| --- | --- | --- |
+| TranslateRecursor | 0.3.0 to 0.4.2 | FromRecursor |
+
+`FromRecursor` also changed behavior: every rewrite is an identity at every
+input, so the old option `"TestInputs"` is gone, and the function of a
+program evaluates wherever the program does. See
+[the note on translation](WolframTranslation.md).

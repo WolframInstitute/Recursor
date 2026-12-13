@@ -122,7 +122,7 @@ VerificationTest[
 			{
 				IntegerQ[RecursorNodeCount[program]], ListQ[RecursorSites[program]], ParseRecursor[FormatRecursor[program]] === program,
 				EvaluateRecursor[program, 1, Method -> "Lambda", "MaxSteps" -> 1000000] === EvaluateRecursor[program, 1],
-				! FailureQ[SimplifyRecursor[program]], MatchQ[TranslateRecursor[program], _Function | _Failure], GraphQ[RecursorProgramTree[program]]
+				! FailureQ[SimplifyRecursor[program]], MatchQ[FromRecursor[program], _Function | _Failure], GraphQ[RecursorProgramTree[program]]
 			}
 		],
 		deepestPrograms

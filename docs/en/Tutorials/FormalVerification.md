@@ -8,7 +8,7 @@ Paclet: WolframInstitute/Recursor
 URI: WolframInstitute/Recursor/tutorial/FormalVerification
 Keywords: [formal verification, Lean, computability, mathlib]
 RelatedGuides: [Recursor, Compilation, Evaluation]
-RelatedTutorials: [UniversalComputation, HaltingAndBudgets, EvolvingLambdaExpressions]
+RelatedTutorials: [UniversalComputation, HaltingAndBudgets, EvolvingLambdaExpressions, CheckingTranslationsWithTypeTheory]
 ---
 
 ## A theorem has a specified model

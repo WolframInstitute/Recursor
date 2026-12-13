@@ -3,7 +3,7 @@ PacletObject[<|
 	"Description" -> "A universal natural-number language for program synthesis and evolution",
 	"Creator" -> "Wolfram Institute",
 	"PublisherID" -> "WolframInstitute",
-	"Version" -> "0.4.2",
+	"Version" -> "0.5.0",
 	"WolframVersion" -> "15.0+",
 	"PrimaryContext" -> "WolframInstitute`Recursor`",
 	"Keywords" -> {"computability", "domain-specific language", "genetic programming", "integer sequences", "lambda calculus", "program synthesis"},
@@ -23,6 +23,7 @@ PacletObject[<|
 				"WolframInstitute`Recursor`EvaluateRecursor",
 				"WolframInstitute`Recursor`EvolveRecursor",
 				"WolframInstitute`Recursor`FormatRecursor",
+				"WolframInstitute`Recursor`FromRecursor",
 				"WolframInstitute`Recursor`Half",
 				"WolframInstitute`Recursor`Idx",
 				"WolframInstitute`Recursor`Ifz",
@@ -56,7 +57,6 @@ PacletObject[<|
 				"WolframInstitute`Recursor`Succ",
 				"WolframInstitute`Recursor`SynthesizeRecursor",
 				"WolframInstitute`Recursor`ToRecursor",
-				"WolframInstitute`Recursor`TranslateRecursor",
 				"WolframInstitute`Recursor`Var",
 				"WolframInstitute`Recursor`WhileLoop"
 			}

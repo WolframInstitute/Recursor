@@ -5,7 +5,7 @@ Context: WolframInstitute`Recursor`
 Paclet: WolframInstitute/Recursor
 URI: WolframInstitute/Recursor/ref/SynthesizeRecursor
 RelatedGuides: [Synthesis, Recursor]
-SeeAlso: [TranslateRecursor, EvolveRecursor, EvaluateRecursor, ScoreRecursor, RecursorNodeCount]
+SeeAlso: [FromRecursor, EvolveRecursor, EvaluateRecursor, ScoreRecursor, RecursorNodeCount]
 RelatedTutorials: [SynthesizingSequences, MeasuringOEISSequenceDiscovery]
 ---
 
@@ -109,7 +109,7 @@ RecursorProgramTree[primes["Program"]]
 Write it as a Wolfram Language function:
 
 ```wl
-TranslateRecursor[primes["Program"]]
+FromRecursor[primes["Program"]]
 ```
 
 ## Options

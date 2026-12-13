@@ -127,6 +127,32 @@ runs:
           If[PacletObject["Wolfram/LeanLink"]["Version"] =!= "1.2.5" || PacletObject["Wolfram/Lambda"]["Version"] =!= "1.2.6", Print["Unexpected proof or visualization library version."]; Exit[1]];
           Print[Map[KeyTake[#, {"Version", "Status"}] &, status]];'
 
+    - name: Install the verified TypeTheory release
+      if: inputs.documentation == 'true'
+      shell: bash
+      run: |
+        # The TypeTheory tutorial reads translations with TypeTheoryFormalize, which needs the kernel compiler.
+        fetch_archive() {
+          local url="$1" archive="$RUNNER_TEMP/$2" digest="$3"
+          curl --fail --location --http1.1 --retry 3 --retry-all-errors --connect-timeout 30 --max-time 300 "$url" --output "$archive"
+          echo "$digest  $archive" | sha256sum --check
+        }
+        fetch_archive https://www.wolframcloud.com/obj/nikm/Resources/560/56019dd6-9414-4e98-8ede-ed256e38e526/download/0-1-8/PacletArchive.paclet \
+          Wolfram__KernelCompiler-0.1.8.paclet b2108f70e6173e5ff12f82bbda6d0b7e1c664de9dfa9a5899eb8ad04dee94b15
+        fetch_archive https://www.wolframcloud.com/obj/wolframinstitute/Resources/5fa/5fa9b592-e4a3-45a3-a433-3781ef9cf1f8/download/0-92-1/PacletArchive.paclet \
+          WolframInstitute__TypeTheory-0.92.1.paclet 8bbc9df267f12b3c90b17eb6f4c62284daa0de358872c7815b73ccd068978472
+        # shellcheck disable=SC2016
+        wolframscript -code '
+          Do[
+            installed = PacletInstall[FileNameJoin[{Environment["RUNNER_TEMP"], archive}], ForceVersionInstall -> True];
+            If[! MatchQ[installed, _PacletObject], Print[InputForm[installed]]; Exit[1]],
+            {archive, {"Wolfram__KernelCompiler-0.1.8.paclet", "WolframInstitute__TypeTheory-0.92.1.paclet"}}
+          ];
+          If[PacletObject["Wolfram/KernelCompiler"]["Version"] =!= "0.1.8" || PacletObject["WolframInstitute/TypeTheory"]["Version"] =!= "0.92.1", Print["Unexpected TypeTheory or compiler version."]; Exit[1]];
+          Needs["WolframInstitute`TypeTheory`"];
+          square[n_Integer?NonNegative] := n^2;
+          If[! MatchQ[TypeTheoryFormalize[square, "NumberTheory"], {_TypeTheoryDefinition}], Print["TypeTheory does not read a definition."]; Exit[1]];'
+
     - name: Install pinned documentation tools
       if: inputs.documentation == 'true'
       shell: bash

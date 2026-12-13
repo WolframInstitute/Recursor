@@ -8,7 +8,7 @@ Title: Compilation
 Description: Compilation tools for computing with natural-number programs
 Keywords: [program synthesis, computation, Recursor]
 RelatedGuides: [Recursor]
-RelatedTutorials: [FormalVerification, VisualizingLambdaCompilation, HaltingAndBudgets, LanguageSemantics, UniversalComputation]
+RelatedTutorials: [ProgramsAsWolframFunctions, CheckingTranslationsWithTypeTheory, FormalVerification, VisualizingLambdaCompilation, HaltingAndBudgets, LanguageSemantics, UniversalComputation]
 ---
 
 ## Abstract
@@ -21,4 +21,4 @@ Compilation tools for the Recursor natural-number language.
 - `CompileRecursor` gives a closed lambda term
 - `NormalizeRecursor` reduces a lambda term or a compiled program to normal form
 - `EvaluateRecursor` runs a program or a lambda term on a number
-- `TranslateRecursor` gives a Wolfram Language function
+- `FromRecursor` gives the Wolfram Language function of a program

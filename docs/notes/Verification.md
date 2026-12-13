@@ -1,5 +1,52 @@
 # Verification record
 
+## Update for 0.5.0
+
+Checked on 2026-12-13 with Wolfram Language 15.0 on macOS ARM64, after
+replacing TranslateRecursor with FromRecursor and adding the two tutorials,
+one of which checks its functions with TypeTheory 0.92.1. The records for
+earlier versions follow unchanged.
+
+- `make check` covers 37 source and test files and 49 exported symbols with
+  reference pages. Its style check passes 49 files with no issue and 47
+  waivers.
+- `make test` passed all 406 tests in fourteen files, and the 52 tests of the
+  style check. The 30 tests of FromRecursor hold its functions of the
+  examples and of five synthesized programs, compare both methods with the
+  interpreter on 60 random programs and on 30 with WhileLoop, and keep each
+  case below.
+- `make check-proofs` checked the twelve theorems and replayed both modules.
+  The Lean sources are unchanged.
+- `make check-publish` built all 70 documentation pages and the archive in a
+  clean checkout. The two new tutorials evaluate TypeTheory 0.92.1 with
+  Wolfram/KernelCompiler 0.1.8, installed from the archives that CI pins.
+- The built pages were compared with those of the 0.4.2 release, cell by
+  cell. Of the 67 pages in both, 60 are the same. The three guides link the
+  new tutorials, two pages call FromRecursor and give the same outputs, the
+  version page gives 0.5.0, and the proof tutorial shows another file path.
+- The archive was installed into an empty user base and passed the checks of
+  the interpreter, the lambda backend, the parser and the assets. The archive
+  audit passed, and a restored build gave the same archive in a publication
+  dry run.
+- Both methods of FromRecursor were compared with the interpreter on about
+  5,000 random programs of depth 3 to 5, half with WhileLoop, at the inputs 0
+  to 24, up to the first input where the interpreter does not finish. They
+  agreed, and where the interpreter did not finish, neither did they, but in
+  one program whose loop count passed 2^63, which
+  [the note on translation](WolframTranslation.md) describes. Each program at
+  the depth bound translates in less than a tenth of a second.
+- TranslateRecursor, run from the 0.4.2 tree, gave wrong values for five
+  programs: `Prime[0]` for a search whose count reaches 0, `DivisorSigma[0, 0]`
+  for a number that reaches 0, one too few for a count from index 0, wrong
+  values from n = 26 on for a recurrence whose test holds again at index 13,
+  and 0 for 0 times a loop that never stops. FromRecursor gives the program's
+  values for all five.
+- The CI step that installs TypeTheory was run in an empty user base: both
+  archives matched their checksums, and TypeTheory read a definition.
+
+Not exercised locally: the CI and Release runs on Linux, which install
+TypeTheory and the kernel compiler there for the first time.
+
 ## Update for 0.4.2
 
 Checked on 2026-11-30 with Wolfram Language 15.0 on macOS ARM64, after moving

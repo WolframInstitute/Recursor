@@ -6,7 +6,7 @@ Context: WolframInstitute`Recursor`
 Paclet: WolframInstitute/Recursor
 URI: WolframInstitute/Recursor/tutorial/SynthesizingSequences
 RelatedGuides: [Synthesis, Recursor]
-RelatedTutorials: [LanguageSemantics, EvolutionaryExperiments, MeasuringOEISSequenceDiscovery]
+RelatedTutorials: [LanguageSemantics, EvolutionaryExperiments, MeasuringOEISSequenceDiscovery, ProgramsAsWolframFunctions]
 ---
 
 ## From terms to a program
@@ -31,7 +31,7 @@ RecursorProgramTree[triangular["Program"]]
 Write it as a Wolfram Language function:
 
 ```wl
-TranslateRecursor[triangular["Program"]]
+FromRecursor[triangular["Program"]]
 ```
 
 A program is a prediction. Compare its later values with the closed formula:
@@ -122,7 +122,7 @@ RecursorProgramTree[primes["Program"]]
 Its translation is recognized as a built-in function:
 
 ```wl
-TranslateRecursor[primes["Program"]]
+FromRecursor[primes["Program"]]
 ```
 
 Check thirty later primes:

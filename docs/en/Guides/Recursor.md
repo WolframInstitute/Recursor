@@ -8,7 +8,7 @@ Title: Recursor
 Description: Recursor tools for computing with natural-number programs
 Keywords: [program synthesis, computation, Recursor]
 RelatedGuides: [Compilation, Evaluation, Evolution, Language, Synthesis, Visualization]
-RelatedTutorials: [FormalVerification, EvolvingLambdaExpressions,VisualizingLambdaCompilation, ArithmeticPatterns, EvolutionaryExperiments, MeasuringOEISSequenceDiscovery, EvolvingPrograms, HaltingAndBudgets, LanguageSemantics, MigratingNotebooks, SynthesizingSequences, UniversalComputation]
+RelatedTutorials: [ProgramsAsWolframFunctions, CheckingTranslationsWithTypeTheory, FormalVerification, EvolvingLambdaExpressions, VisualizingLambdaCompilation, ArithmeticPatterns, EvolutionaryExperiments, MeasuringOEISSequenceDiscovery, EvolvingPrograms, HaltingAndBudgets, LanguageSemantics, MigratingNotebooks, SynthesizingSequences, UniversalComputation]
 ---
 
 ## Abstract
@@ -37,7 +37,7 @@ A deterministic synthesizer finds programs from the terms of a sequence.
 - `ToRecursor` translate a counter machine into DSL syntax
 - `CompileRecursor` construct a closed lambda term
 - `NormalizeRecursor` reduce a lambda term or a compiled program to normal form
-- `TranslateRecursor` give a Wolfram Language function with the same values
+- `FromRecursor` give the Wolfram Language function of a program, with the same values at every input
 
 ### [Evolution](paclet:WolframInstitute/Recursor/guide/Evolution)
 

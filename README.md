@@ -54,7 +54,7 @@ FormatRecursor[SynthesizeRecursor[{0, 1, 1, 2, 3, 5, 8, 13, 21, 34}]["Program"]]
 Find the primes from thirty terms and read the program as a Wolfram Language function:
 
 ```wl
-TranslateRecursor[SynthesizeRecursor[Table[{n, Prime[n]}, {n, 1, 30}]]["Program"]]
+FromRecursor[SynthesizeRecursor[Table[{n, Prime[n]}, {n, 1, 30}]]["Program"]]
 (* Function[n, Prime[Max[1, n]]] *)
 ```
 

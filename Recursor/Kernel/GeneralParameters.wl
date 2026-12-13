@@ -16,7 +16,7 @@ compositeTest::usage = "compositeTest[] gives a program that is zero exactly whe
 (* ::Section:: *)
 (*Function Definitions*)
 
-$RecursorVersion = "0.4.2"
+$RecursorVersion = "0.5.0"
 
 compositeTest[] := Let[
 	Rec[Var, Const[0], Ifz[Rem[Var, Succ[Idx]], Succ[Acc], Acc]],
